@@ -1,4 +1,0 @@
-[submodule "freeimage"]
-	path = freeimage
-	url = ../freeimage
-	branch = main
