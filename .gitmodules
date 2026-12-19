@@ -1,0 +1,8 @@
+[submodule "freeimage"]
+	path = freeimage
+	url = ../freeimage
+	branch = main
+[submodule "png"]
+	path = png
+	url = ../png
+	branch = main
