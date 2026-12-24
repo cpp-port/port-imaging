@@ -1,0 +1,14 @@
+# Resolve the build tree before touching any installed files. The port
+# targets themselves already have install rules and an $ORIGIN RUNPATH.
+file(GET_RUNTIME_DEPENDENCIES
+    LIBRARIES "@PORT_RUNTIME_OUTPUT@/lib@target@.so"
+    RESOLVED_DEPENDENCIES_VAR dependencies
+    PRE_EXCLUDE_REGEXES "^linux-vdso" "^ld-linux.*\\.so" "^lib(c|m|mvec|pthread|dl|rt|resolv|util|anl)\\.so\\."
+    POST_EXCLUDE_REGEXES "/libport_[^/]+\\.so$")
+foreach(dependency IN LISTS dependencies)
+    get_filename_component(soname "${dependency}" NAME)
+    set(copy "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/binary/${soname}")
+    file(COPY_FILE "${dependency}" "${copy}")
+    execute_process(COMMAND "@PORT_PATCHELF@" --set-rpath "$ORIGIN" "${copy}"
+        COMMAND_ERROR_IS_FATAL ANY)
+endforeach()
